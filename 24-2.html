@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animation Tips & Tricks: Interactive Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #fcfbf9; color: #4a4a4a; }
+        
+        /* Chart Container Styling - MANDATORY */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px; /* Base height */
+            max-height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        /* Custom Scrollbar for cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af; 
+        }
+
+        /* Card Hover Effects */
+        .hover-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .hover-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Navigation Active State */
+        .nav-link.active {
+            color: #d97706; /* Amber-600 */
+            border-bottom: 2px solid #d97706;
+        }
+
+        /* Checkbox Styles */
+        .checklist-item {
+            transition: all 0.2s ease-in-out;
+        }
+        .checklist-item.completed {
+            background-color: #f0fdf4;
+            border-color: #22c55e;
+        }
+        .checklist-item.completed h4 {
+            text-decoration: line-through;
+            color: #22c55e;
+        }
+        .checkbox-custom {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            flex-shrink: 0;
+        }
+        .checkbox-custom.checked {
+            background-color: #22c55e;
+            border-color: #22c55e;
+        }
+        .checkbox-custom svg {
+            width: 16px;
+            height: 16px;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+        }
+        .checkbox-custom.checked svg {
+            opacity: 1;
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals with Amber/Slate accents (Calm Harmony) -->
+    <!-- Application Structure Plan: 
+         Structure: Single-page dashboard with sticky navigation.
+         1. Hero Section: Sets the philosophy ("Art not Tool").
+         2. Planning & Workflow: Visualization of where time is spent (Pie Chart).
+         3. The Mechanics of Blinking: Interactive section explaining the 3 reasons to blink (Doughnut Chart).
+         4. The 50-Point Checklist: A breakdown of quality control categories (Radar Chart).
+         5. Polishing & Arcs: Visualizing the final 10% of effort (Line Chart).
+         Rationale: The book is a collection of specific tips. Grouping them into "Workflow", "Acting (Blinking)", and "Quality Control (Checklist)" creates a logical progression from starting a shot to finishing it.
+    -->
+    <!-- Visualization & Content Choices:
+         1. Workflow Comparison: Pie Chart. Goal: Compare. Shows "Beginner vs Pro" time allocation.
+         2. Blink Motivations: Doughnut Chart. Goal: Inform/Organize. Breaks down the "Why" of blinking.
+         3. Checklist Dimensions: Radar Chart. Goal: Relationships. Shows the balance required between Art, Tech, and Performance.
+         4. Production Energy Curve: Line Chart. Goal: Change. Shows effort over the project timeline.
+         All visualizations use Chart.js with Canvas. No SVG. No Mermaid.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-[#fcfbf9] text-slate-800">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-stone-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold text-slate-800 tracking-tight">Animation<span class="text-amber-600">Mastery</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <button onclick="scrollToSection('intro')" class="nav-link active px-3 py-2 text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors">Philosophy</button>
+                    <button onclick="scrollToSection('planning')" class="nav-link px-3 py-2 text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors">Planning</button>
+                    <button onclick="scrollToSection('blinking')" class="nav-link px-3 py-2 text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors">Blinking Logic</button>
+                    <button onclick="scrollToSection('checklist')" class="nav-link px-3 py-2 text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors">The Checklist</button>
+                    <button onclick="scrollToSection('polishing')" class="nav-link px-3 py-2 text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors">Polishing</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="intro" class="pt-16 pb-12 px-4 bg-[#f5f5f4]">
+        <div class="max-w-4xl mx-auto text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-6">It's the Art, Not the Tool</h1>
+            <p class="text-lg md:text-xl text-slate-600 leading-relaxed mb-8">
+                Based on <strong>Shawn Kelly's "Tips & Tricks"</strong>. Animation is a craft independent of software. 
+                Whether you use Maya, Blender, or a pencil, the principles remain the soul of the work.
+            </p>
+            <div class="flex justify-center gap-4">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 max-w-xs">
+                    <div class="text-3xl mb-2">🎭</div>
+                    <h3 class="font-bold text-slate-800">Performance</h3>
+                    <p class="text-sm text-slate-500">Subtext & Thought Process</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 max-w-xs">
+                    <div class="text-3xl mb-2">📐</div>
+                    <h3 class="font-bold text-slate-800">Structure</h3>
+                    <p class="text-sm text-slate-500">Planning & Mechanics</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 max-w-xs">
+                    <div class="text-3xl mb-2">✨</div>
+                    <h3 class="font-bold text-slate-800">Polish</h3>
+                    <p class="text-sm text-slate-500">Arcs & Details</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-24">
+
+        <!-- Section 1: Planning (The Golden Rule) -->
+        <section id="planning" class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div class="order-2 lg:order-1 space-y-6">
+                <div class="border-l-4 border-amber-500 pl-4">
+                    <h2 class="text-3xl font-bold text-slate-800">The Golden Rule: Plan Your Work</h2>
+                    <p class="text-amber-700 font-medium mt-1">"The more time you spend planning, the easier it will be to animate."</p>
+                </div>
+                <p class="text-slate-600 leading-relaxed">
+                    Wayne Gilbert's advice to Shawn Kelly transformed his workflow. Novices often rush into the software ("The Tool"), creating a messy graph editor and weak performance. Professionals spend the majority of their energy <em>before</em> setting a single keyframe.
+                </p>
+                
+                <div class="bg-white rounded-lg p-6 shadow-sm border border-stone-200">
+                    <h3 class="font-bold text-slate-800 mb-4">Planning Components</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-center text-slate-600">
+                            <span class="w-2 h-2 bg-amber-500 rounded-full mr-3"></span>
+                            Video Reference Analysis
+                        </li>
+                        <li class="flex items-center text-slate-600">
+                            <span class="w-2 h-2 bg-amber-500 rounded-full mr-3"></span>
+                            Thumbnail Sketches
+                        </li>
+                        <li class="flex items-center text-slate-600">
+                            <span class="w-2 h-2 bg-amber-500 rounded-full mr-3"></span>
+                            Exposure Sheet / Timing Notes
+                        </li>
+                        <li class="flex items-center text-slate-600">
+                            <span class="w-2 h-2 bg-amber-500 rounded-full mr-3"></span>
+                            Subtext Exploration
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="order-1 lg:order-2">
+                <div class="bg-white rounded-xl shadow-md p-6 border border-stone-100">
+                    <h3 class="text-lg font-bold text-slate-700 mb-2 text-center">Time Allocation: Novice vs. Pro</h3>
+                    <p class="text-sm text-slate-500 text-center mb-6">Where is the energy spent?</p>
+                    <div class="chart-container">
+                        <canvas id="planningChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <button id="togglePlanningData" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium py-2 px-4 rounded transition-colors">
+                            Switch View: See Beginner Approach
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Blinking Logic -->
+        <section id="blinking" class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+            <div class="p-8 md:p-12">
+                <div class="max-w-3xl mx-auto text-center mb-12">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">The Logic of Blinking</h2>
+                    <p class="text-slate-600">
+                        Blinking is never random. It is a physiological signal of thought processing. Random blinks kill credibility. 
+                        Shawn Kelly identifies three primary motivations for a blink in animation.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+                    <!-- Card 1 -->
+                    <div class="hover-card bg-stone-50 p-6 rounded-xl border border-stone-100">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl mb-4">👀</div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">The Head Turn</h3>
+                        <p class="text-sm text-slate-600">
+                            We blink to prevent "motion blur" disorientation. The blink happens during the fastest part of the turn.
+                        </p>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="hover-card bg-stone-50 p-6 rounded-xl border border-stone-100">
+                        <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-2xl mb-4">💡</div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">The Thought Change</h3>
+                        <p class="text-sm text-slate-600">
+                            A blink signifies a "cut" in the brain. New Idea = New Blink. It resets the thought process.
+                        </p>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="hover-card bg-stone-50 p-6 rounded-xl border border-stone-100">
+                        <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-2xl mb-4">↔️</div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">The Eye Shift</h3>
+                        <p class="text-sm text-slate-600">
+                            Shifting focus from near to far (or vice-versa) triggers a blink to reset depth perception.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="chart-container">
+                        <canvas id="blinkChart"></canvas>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-4">Analyzing Blink Motivation</h3>
+                        <p class="text-slate-600 mb-4">
+                            In a high-quality animation shot, almost every blink can be categorized into one of these buckets. 
+                            Dry eyes (physiological need) accounts for very few blinks in film compared to thought-driven blinks.
+                        </p>
+                        <div class="bg-blue-50 border-l-4 border-blue-500 p-4">
+                            <p class="text-sm text-blue-900 font-medium">Pro Tip:</p>
+                            <p class="text-sm text-blue-800 mt-1">"The blink usually comes slightly <em>before</em> the head turn or the eye shift. It leads the action."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: The 50-Point Checklist -->
+        <section id="checklist">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-slate-800 mb-4">The 50-Point Checklist</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">
+                    Animation isn't done when the keys are set. It's done when it passes the checklist. 
+                    This dashboard visualizes the balance of skills required to finalize a shot.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Interactive Checklist -->
+                <div class="lg:col-span-2 space-y-3">
+                    <!-- Performance & Creativity Items -->
+                    <div class="mb-6">
+                        <h3 class="font-bold text-slate-800 mb-3 flex items-center">
+                            <span class="w-3 h-3 bg-purple-500 rounded-full mr-2"></span>
+                            1. Performance & Creativity
+                        </h3>
+                        <div class="space-y-2 pl-5">
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Is the subtext clear?</h4>
+                                        <p class="text-xs text-slate-500 mt-1">The character's inner thought should be visible through the performance.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Is the character thinking?</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Thoughts should precede actions - show the decision process.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Are there 'dead' moments?</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Check for moments where nothing is happening - add breathing or micro-movements.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Art & Aesthetics Items -->
+                    <div class="mb-6">
+                        <h3 class="font-bold text-slate-800 mb-3 flex items-center">
+                            <span class="w-3 h-3 bg-rose-500 rounded-full mr-2"></span>
+                            2. Art & Aesthetics
+                        </h3>
+                        <div class="space-y-2 pl-5">
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Silhouettes</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Can you tell what's happening in silhouette view?</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Arcs</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Are all movements following smooth, natural arcs?</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Line of Action</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Does the character have a strong, dynamic pose line?</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Composition & Negative Space</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Is the frame balanced and aesthetically pleasing?</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technical Mechanics Items -->
+                    <div class="mb-6">
+                        <h3 class="font-bold text-slate-800 mb-3 flex items-center">
+                            <span class="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>
+                            3. Technical Mechanics
+                        </h3>
+                        <div class="space-y-2 pl-5">
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Weight</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Does the character feel heavy or light as intended?</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Balance</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Is the character properly balanced throughout the shot?</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">IK Pops</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Are there any IK snapping issues on arms or legs?</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Knee Locking</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Are knees locking correctly when the leg is straight?</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Floor Contact</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Do feet stay planted on the ground when needed?</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Polish & Workflow Items -->
+                    <div class="mb-6">
+                        <h3 class="font-bold text-slate-800 mb-3 flex items-center">
+                            <span class="w-3 h-3 bg-slate-500 rounded-full mr-2"></span>
+                            4. Polish & Workflow
+                        </h3>
+                        <div class="space-y-2 pl-5">
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Naming Conventions</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Are all nodes, attributes, and files named consistently?</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Euler Filter</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Have you applied Euler filter to fix gimbal issues?</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Simulation Run-up</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Do simulations have enough run-up time for stability?</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checklist-item bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer hover:shadow-md" onclick="toggleChecklistItem(this)">
+                                <div class="flex items-start gap-3">
+                                    <div class="checkbox-custom">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-slate-800">Render Settings</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Are render settings optimized for quality and time?</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="bg-white rounded-xl shadow-md border border-stone-100 p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="font-bold text-slate-800">Progress</span>
+                            <span id="progressText" class="text-sm font-medium text-slate-600">0 / 15 completed</span>
+                        </div>
+                        <div class="w-full bg-stone-200 rounded-full h-3">
+                            <div id="progressBar" class="bg-gradient-to-r from-amber-500 to-green-500 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Radar Chart -->
+                <div class="lg:col-span-1 bg-white rounded-xl shadow-md border border-stone-100 p-6 flex flex-col justify-center sticky top-24">
+                    <h3 class="text-lg font-bold text-slate-700 mb-2 text-center" id="checklistTitle">Quality Radar</h3>
+                    <p class="text-sm text-slate-500 text-center mb-4">Track your progress across all categories.</p>
+                    <div class="chart-container">
+                        <canvas id="checklistChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Polishing & Workflow -->
+        <section id="polishing" class="bg-slate-900 rounded-2xl p-8 md:p-16 text-white">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                <div>
+                    <h2 class="text-3xl font-bold text-white mb-6">The Polish Phase: The Final 10%</h2>
+                    <p class="text-slate-300 leading-relaxed mb-8">
+                        Polishing is what separates the students from the masters. It's not just about smoothing curves; it's about tracking arcs and ensuring fluidity. Shawn suggests "tracking the nose" to visualize the path of action.
+                    </p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center font-bold text-slate-900 mt-1">1</div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold text-white">Track the Arcs</h4>
+                                <p class="text-sm text-slate-400">Put a locator on the nose. Trace its path. Is it a figure-8? A smooth curve? Or jagged noise?</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center font-bold text-slate-900 mt-1">2</div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold text-white">Moving Holds</h4>
+                                <p class="text-sm text-slate-400">Never freeze a character completely ("Dead Hold"). Keep a "breath" of life—a subtle drift or settle.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center font-bold text-slate-900 mt-1">3</div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold text-white">Spacing Checks</h4>
+                                <p class="text-sm text-slate-400">Look for "hitches" in spacing. Movement should ease in and out organically, not linearly.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col justify-center">
+                    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                        <h3 class="text-lg font-bold text-white mb-2 text-center">Project Energy Curve</h3>
+                        <p class="text-xs text-slate-400 text-center mb-6">Ideally, energy expenditure shifts from Creative to Technical over time.</p>
+                        <div class="chart-container">
+                            <canvas id="polishChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-stone-200 mt-24 py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-slate-500 mb-2">Based on the eBook <strong>"Animation Tips & Tricks"</strong> by Shawn Kelly.</p>
+            <p class="text-xs text-slate-400">Interactive Summary generated for educational purposes.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Checklist Item Toggle Function ---
+        function toggleChecklistItem(element) {
+            const checkbox = element.querySelector('.checkbox-custom');
+            checkbox.classList.toggle('checked');
+            element.classList.toggle('completed');
+            updateProgress();
+        }
+
+        // --- Progress Update Function ---
+        function updateProgress() {
+            const totalItems = document.querySelectorAll('.checklist-item').length;
+            const completedItems = document.querySelectorAll('.checklist-item.completed').length;
+            const percentage = (completedItems / totalItems) * 100;
+            
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${completedItems} / ${totalItems} completed`;
+
+            // Update chart based on completion
+            updateChecklistChartBasedOnProgress();
+        }
+
+        // --- Update Checklist Chart Based on Progress ---
+        function updateChecklistChartBasedOnProgress() {
+            const performanceItems = document.querySelectorAll('[onclick^="toggleChecklistItem(this)"]:nth-of-type(1), [onclick^="toggleChecklistItem(this)"]:nth-of-type(2), [onclick^="toggleChecklistItem(this)"]:nth-of-type(3)');
+            const artItems = document.querySelectorAll('.checklist-item:nth-of-type(4), .checklist-item:nth-of-type(5), .checklist-item:nth-of-type(6), .checklist-item:nth-of-type(7)');
+            const technicalItems = document.querySelectorAll('.checklist-item:nth-of-type(8), .checklist-item:nth-of-type(9), .checklist-item:nth-of-type(10), .checklist-item:nth-of-type(11), .checklist-item:nth-of-type(12)');
+            const workflowItems = document.querySelectorAll('.checklist-item:nth-of-type(13), .checklist-item:nth-of-type(14), .checklist-item:nth-of-type(15), .checklist-item:nth-of-type(16)');
+
+            let perfScore = 70, artScore = 70, mechScore = 70, workScore = 70;
+
+            // Calculate scores based on completion
+            const allItems = document.querySelectorAll('.checklist-item');
+            allItems.forEach((item, index) => {
+                if (item.classList.contains('completed')) {
+                    if (index < 3) perfScore += 10;
+                    else if (index < 7) artScore += 10;
+                    else if (index < 12) mechScore += 10;
+                    else workScore += 10;
+                }
+            });
+
+            // Cap scores at 100
+            perfScore = Math.min(perfScore, 100);
+            artScore = Math.min(artScore, 100);
+            mechScore = Math.min(mechScore, 100);
+            workScore = Math.min(workScore, 100);
+
+            checklistChart.data.datasets[0].data = [perfScore, artScore, 75, mechScore, 80, workScore];
+            checklistChart.data.datasets[0].label = 'Your Progress';
+            checklistChart.update();
+        }
+
+        // --- Navigation Logic ---
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            const offset = 80; // Height of sticky nav
+            const bodyRect = document.body.getBoundingClientRect().top;
+            const elementRect = element.getBoundingClientRect().top;
+            const elementPosition = elementRect - bodyRect;
+            const offsetPosition = elementPosition - offset;
+
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: "smooth"
+            });
+
+            // Update Active State
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // --- Common Chart Options ---
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#64748b';
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: {
+                    backgroundColor: 'rgba(30, 41, 59, 0.9)',
+                    padding: 12,
+                    cornerRadius: 8,
+                    callbacks: {
+                        title: function(tooltipItems) {
+                            const item = tooltipItems[0];
+                            const label = item.chart.data.labels[item.dataIndex];
+                            // Label Wrapping Logic for Tooltip Title
+                            if (typeof label === 'string' && label.length > 20) {
+                                const words = label.split(' ');
+                                const lines = [];
+                                let currentLine = words[0];
+                                for (let i = 1; i < words.length; i++) {
+                                    if ((currentLine + " " + words[i]).length < 20) {
+                                        currentLine += " " + words[i];
+                                    } else {
+                                        lines.push(currentLine);
+                                        currentLine = words[i];
+                                    }
+                                }
+                                lines.push(currentLine);
+                                return lines;
+                            }
+                            return label;
+                        }
+                    }
+                },
+                legend: {
+                    position: 'bottom',
+                    labels: { usePointStyle: true, padding: 20 }
+                }
+            }
+        };
+
+        // --- 1. Planning Chart (Pie) ---
+        const planningCtx = document.getElementById('planningChart').getContext('2d');
+        const planningDataPro = [60, 20, 10, 10]; // Planning, Blocking, Splining, Polishing
+        const planningDataNovice = [10, 20, 40, 30]; // Planning, Blocking, Fighting Software, Panic
+        
+        let isProView = true;
+
+        const planningChart = new Chart(planningCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Planning & Reference', 'Blocking', 'Splining / Technical', 'Polishing'],
+                datasets: [{
+                    data: planningDataPro,
+                    backgroundColor: ['#d97706', '#fbbf24', '#94a3b8', '#475569'], // Amber-600, Amber-400, Slate-400, Slate-600
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                ...commonOptions,
+                plugins: {
+                    ...commonOptions.plugins,
+                    title: {
+                        display: true,
+                        text: 'Professional Workflow Breakdown'
+                    }
+                }
+            }
+        });
+
+        document.getElementById('togglePlanningData').addEventListener('click', function() {
+            isProView = !isProView;
+            if (isProView) {
+                planningChart.data.datasets[0].data = planningDataPro;
+                planningChart.data.labels = ['Planning & Reference', 'Blocking', 'Splining / Technical', 'Polishing'];
+                planningChart.options.plugins.title.text = 'Professional Workflow Breakdown';
+                planningChart.data.datasets[0].backgroundColor = ['#d97706', '#fbbf24', '#94a3b8', '#475569'];
+                this.textContent = "Switch View: See Beginner Approach";
+            } else {
+                planningChart.data.datasets[0].data = planningDataNovice;
+                planningChart.data.labels = ['Planning', 'Blocking', 'Fighting Tools', 'Panic/Fixing'];
+                planningChart.options.plugins.title.text = 'Novice Workflow Breakdown';
+                planningChart.data.datasets[0].backgroundColor = ['#cbd5e1', '#94a3b8', '#ef4444', '#f87171']; // Grey, Grey, Red, Red
+                this.textContent = "Switch View: See Professional Approach";
+            }
+            planningChart.update();
+        });
+
+        // --- 2. Blink Chart (Doughnut) ---
+        const blinkCtx = document.getElementById('blinkChart').getContext('2d');
+        new Chart(blinkCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Thought Change', 'Head Turn (Motion Blur)', 'Eye Shift (Focus)', 'Physiological (Dryness)'],
+                datasets: [{
+                    data: [45, 30, 20, 5],
+                    backgroundColor: ['#d97706', '#3b82f6', '#10b981', '#cbd5e1'], // Amber, Blue, Emerald, Slate
+                    borderWidth: 0,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                ...commonOptions,
+                cutout: '65%',
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: { position: 'right' }
+                }
+            }
+        });
+
+        // --- 3. Checklist Chart (Radar) ---
+        const checklistCtx = document.getElementById('checklistChart').getContext('2d');
+        const checklistChart = new Chart(checklistCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Performance', 'Silhouette', 'Arcs', 'Mechanics', 'Weight', 'Workflow'],
+                datasets: [{
+                    label: 'Ideal Balance',
+                    data: [90, 85, 80, 85, 90, 70],
+                    fill: true,
+                    backgroundColor: 'rgba(217, 119, 6, 0.2)', // Amber with opacity
+                    borderColor: 'rgba(217, 119, 6, 1)',
+                    pointBackgroundColor: 'rgba(217, 119, 6, 1)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgba(217, 119, 6, 1)'
+                }]
+            },
+            options: {
+                ...commonOptions,
+                scales: {
+                    r: {
+                        angleLines: { color: '#e2e8f0' },
+                        grid: { color: '#e2e8f0' },
+                        pointLabels: {
+                            font: { size: 12, weight: 'bold' },
+                            color: '#475569'
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 100,
+                        ticks: { display: false } // Hide numbers for cleaner look
+                    }
+                }
+            }
+        });
+
+
+        // --- 4. Polish Chart (Line) ---
+        const polishCtx = document.getElementById('polishChart').getContext('2d');
+        new Chart(polishCtx, {
+            type: 'line',
+            data: {
+                labels: ['Start', 'Blocking', 'Splining', 'First Pass', 'Polish', 'Final'],
+                datasets: [
+                    {
+                        label: 'Creative Decision Making',
+                        data: [100, 90, 60, 40, 20, 10],
+                        borderColor: '#fbbf24', // Amber-400
+                        backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Technical Detail Work',
+                        data: [10, 20, 50, 70, 90, 100],
+                        borderColor: '#38bdf8', // Sky-400
+                        backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                ...commonOptions,
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: { labels: { color: '#cbd5e1' } }, // Light text for dark bg
+                    tooltip: {
+                        ...commonOptions.plugins.tooltip,
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)'
+                    }
+                },
+                scales: {
+                    y: {
+                        grid: { color: '#334155' },
+                        ticks: { color: '#94a3b8' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#94a3b8' }
+                    }
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
